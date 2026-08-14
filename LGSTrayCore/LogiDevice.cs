@@ -34,6 +34,7 @@ namespace LGSTrayCore
 
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(ToolTipString))]
         private PowerSupplyStatus _powerSupplyStatus;
 
         [ObservableProperty]
@@ -44,10 +45,17 @@ namespace LGSTrayCore
         {
             get
             {
+                string battery = BatteryPercentage < 0
+                    ? "Unknown"
+                    : $"{BatteryPercentage:0.##}%";
+
+                if (PowerSupplyStatus == PowerSupplyStatus.POWER_SUPPLY_STATUS_CHARGING)
+                    battery += ", Charging";
+
 #if DEBUG
-                return $"{DeviceName}, {BatteryPercentage:f2}% - {LastUpdate}";
+                return $"{DeviceName}, {battery} - {LastUpdate}";
 #else
-                return $"{DeviceName}, {BatteryPercentage:f2}%";
+                return $"{DeviceName}, {battery}";
 #endif
             }
         }

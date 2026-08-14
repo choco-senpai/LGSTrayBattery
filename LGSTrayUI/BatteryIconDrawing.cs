@@ -3,11 +3,9 @@ using LGSTrayUI.Properties;
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Drawing.Imaging;
 using Hardcodet.Wpf.TaskbarNotification;
 using System.Runtime.InteropServices;
 using LGSTrayPrimitives;
-using Microsoft.Win32;
 
 namespace LGSTrayUI
 {
@@ -24,26 +22,9 @@ namespace LGSTrayUI
         private static Bitmap Missing => CheckTheme.LightTheme ? Resources.Missing : Resources.Missing_dark;
         private static Bitmap Charging => CheckTheme.LightTheme ? Resources.Charging : Resources.Charging_dark;
 
-        private static int ImageSize;
-
-        static BatteryIconDrawing()
-        {
-            int dpi;
-
-            try
-            {
-                var reg = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\ThemeManager", false);
-                var _dpi = (string?)reg?.GetValue("LastLoadedDPI");
-                if (!int.TryParse(_dpi, out dpi))
-                {
-                    dpi = 96;
-                }
-            }
-            catch { dpi = 96; }
-            var scale = dpi / 96f;
-
-            ImageSize = (int)(32 * scale);
-        }
+        // Match v2.1.3: assets are authored at 48px and drawn 1:1. Scaling 512px art
+        // down to the tray in one step turns thin strokes (the "?") into gray fringe.
+        private const int ImageSize = 48;
 
         private static Bitmap GetDeviceIcon(LogiDevice device) => device.DeviceType switch
         {
@@ -66,7 +47,6 @@ namespace LGSTrayUI
 
         private static Bitmap GetBatteryValue(LogiDevice device) => device.BatteryPercentage switch
         {
-            { } when device.PowerSupplyStatus == PowerSupplyStatus.POWER_SUPPLY_STATUS_CHARGING => Charging,
             < 0 => Missing,
             < 10 => Resources.Indicator_10,
             < 50 => Resources.Indicator_30,
@@ -84,31 +64,27 @@ namespace LGSTrayUI
 
         public static void DrawIcon(TaskbarIcon taskbarIcon, LogiDevice device)
         {
-            var destRect = new Rectangle(0, 0, ImageSize, ImageSize);
-            using var b = new Bitmap(ImageSize, ImageSize);
-            using var g = Graphics.FromImage(b);
-            g.CompositingMode = CompositingMode.SourceOver;
-            g.CompositingQuality = CompositingQuality.HighQuality;
-            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-            g.SmoothingMode = SmoothingMode.HighQuality;
-            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-
-            using var wrapMode = new ImageAttributes();
-            wrapMode.SetWrapMode(WrapMode.TileFlipXY);
-
             Bitmap[] layers = [
-                GetBatteryValue(device),
-                Battery,
                 GetDeviceIcon(device),
+                Battery,
+                GetBatteryValue(device),
             ];
+
+            using var b = new Bitmap(layers[0].Width, layers[0].Height);
+            using var g = Graphics.FromImage(b);
 
             foreach (var image in layers)
             {
-                g.DrawImage(image, destRect, 0, 0, image.Width, image.Height, GraphicsUnit.Pixel, wrapMode);
+                g.DrawImage(image, new Point(0, 0));
                 image.Dispose();
             }
 
-            g.Save();
+            if (device.PowerSupplyStatus == PowerSupplyStatus.POWER_SUPPLY_STATUS_CHARGING)
+            {
+                var bolt = Charging;
+                g.DrawImage(bolt, new Point(0, 0));
+                bolt.Dispose();
+            }
 
             IntPtr iconHandle = b.GetHicon();
             Icon tempManagedRes = Icon.FromHandle(iconHandle);
