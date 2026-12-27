@@ -20,6 +20,17 @@ namespace LGSTrayUI
             }
         }
 
+        public bool LowBatteryAlerts
+        {
+            get => Properties.Settings.Default.LowBatteryAlerts;
+            set
+            {
+                Properties.Settings.Default.LowBatteryAlerts = value;
+                Properties.Settings.Default.Save();
+                OnPropertyChanged();
+            }
+        }
+
         public void AddDevice(string deviceId)
         {
             if (Properties.Settings.Default.SelectedDevices.Contains(deviceId))
