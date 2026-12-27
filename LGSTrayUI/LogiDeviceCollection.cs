@@ -58,6 +58,7 @@ namespace LGSTrayUI
                     {
                         x.DeviceId = deviceId!;
                         x.DeviceName = "Not Initialised";
+                        x.HasBattery = false;
                         x.IsChecked = true;
                     })
                 );

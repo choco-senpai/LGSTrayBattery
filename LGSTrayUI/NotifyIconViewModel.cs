@@ -44,6 +44,7 @@ namespace LGSTrayUI
             set
             {
                 _userSettings.LowBatteryAlerts = value;
+                OnPropertyChanged();
                 if (value)
                 {
                     foreach (var device in LogiDevices)

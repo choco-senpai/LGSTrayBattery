@@ -49,6 +49,7 @@ namespace LGSTrayUI
             DeviceName = initMessage.deviceName;
             HasBattery = initMessage.hasBattery;
             DeviceType = initMessage.deviceType;
+            CheckLowBattery();
         }
 
         public void UpdateState(UpdateMessage updateMessage)
