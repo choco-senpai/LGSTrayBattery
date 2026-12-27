@@ -38,6 +38,20 @@ namespace LGSTrayUI
             }
         }
 
+        public bool LowBatteryAlerts
+        {
+            get => _userSettings.LowBatteryAlerts;
+            set
+            {
+                _userSettings.LowBatteryAlerts = value;
+                if (value)
+                {
+                    foreach (var device in LogiDevices)
+                        device.CheckLowBattery();
+                }
+            }
+        }
+
         public static string AssemblyVersion
         {
             get
@@ -96,11 +110,10 @@ namespace LGSTrayUI
         )
         {
             _mainTaskbarIconWrapper = mainTaskbarIconWrapper;
-            ((ContextMenu)Application.Current.FindResource("SysTrayMenu")).DataContext = this;
-
             _logiDevices = (logiDeviceCollection as LogiDeviceCollection)!.Devices;
             _userSettings = userSettings;
             _deviceManagers = deviceManagers;
+            ((ContextMenu)Application.Current.FindResource("SysTrayMenu")).DataContext = this;
         }
 
         [RelayCommand]

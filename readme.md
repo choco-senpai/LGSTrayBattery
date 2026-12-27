@@ -29,6 +29,11 @@ Battery percentage and voltage (if supported) in a tray tooltip with notificatio
 
 Right-click for more options.
 
+### Low battery alerts
+Right-click the tray icon, choose your devices under **Devices**, then enable **Alert at 15% Battery**. The app remembers this setting, which is off by default.
+
+During each session, Windows warns you when a selected device on battery reaches 15% or less. You get another warning for that device only after it recovers to 20% or reports a full charge and runs low again.
+
 ### Multiple Icons
 ![image](Assets/multi_icon.png)
 
